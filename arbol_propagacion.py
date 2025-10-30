@@ -29,7 +29,7 @@ class ArbolPropagacion:
         self.raiz = NodoInfeccion(paciente_cero)
         self.nodos: Dict[str, NodoInfeccion] = {paciente_cero: self.raiz}
 
-    # ===================== MÉTODOS PRINCIPALES =====================
+   
 
     def agregar_infeccion(self, infectador: str, infectado: str) -> None:
         """
@@ -41,7 +41,6 @@ class ArbolPropagacion:
             print(f"⚠️ Infectador {infectador} no existe en el árbol.")
             return
         if infectado in self.nodos:
-            # Ya existe, no volvemos a agregar
             return
 
         nodo_padre = self.nodos[infectador]
@@ -65,17 +64,17 @@ class ArbolPropagacion:
 
         padre = nodo.padre
 
-        # Paso 1: reasignar hijos del curado al padre
+     
         for hijo in nodo.hijos:
             padre.agregar_hijo(hijo)
 
-        # Paso 2: eliminar el nodo curado de la lista de hijos del padre
+        
         padre.eliminar_hijo(nombre)
 
-        # Paso 3: eliminarlo del diccionario
+        
         del self.nodos[nombre]
 
-        # Limpieza visual (opcional, pero buena práctica)
+        
         nodo.hijos = []
         nodo.padre = None
 
@@ -84,7 +83,7 @@ class ArbolPropagacion:
         print("\n🌳 Árbol de Propagación:")
         self._imprimir_nodo(self.raiz)
 
-    # ===================== MÉTODOS DE APOYO =====================
+   
 
     def _imprimir_nodo(self, nodo: NodoInfeccion, prefijo: str = "") -> None:
         """Imprime recursivamente cada nodo con indentación."""
@@ -92,7 +91,7 @@ class ArbolPropagacion:
         for hijo in nodo.hijos:
             self._imprimir_nodo(hijo, prefijo + "   ")
 
-    # ===================== MÉTODOS OPCIONALES (extra útiles) =====================
+ 
 
     def obtener_ruta(self, nombre: str) -> List[str]:
         """
@@ -113,7 +112,7 @@ class ArbolPropagacion:
         nodo = self.nodos.get(nombre)
         if not nodo:
             return 0
-        return self._contar_recursivo(nodo) - 1  # -1 para no contarse a sí mismo
+        return self._contar_recursivo(nodo) - 1  
 
     def _contar_recursivo(self, nodo: NodoInfeccion) -> int:
         total = 1

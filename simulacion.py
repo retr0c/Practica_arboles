@@ -53,7 +53,7 @@ class Simulacion:
 
         print(f"\n🧬 Paciente cero: {infectado_inicial.id}\n")
 
-    # ===================== MÉTODOS INTERNOS =====================
+
 
     def _matriz_vacia(self) -> List[List[List[str]]]:
         """Crea una matriz donde cada celda puede contener múltiples personas."""
@@ -63,7 +63,7 @@ class Simulacion:
         """Visualización mejorada que maneja múltiples personas por celda."""
         matriz = self._matriz_vacia()
         
-        # Colocar todas las personas en la matriz
+       
         for persona in self.personas:
             if persona.activa:
                 f, c = persona.posicion()
@@ -74,17 +74,17 @@ class Simulacion:
         
         ancho_celda = 8
         
-        # Encabezado de columnas
+       
         header = "    "
         for j in range(self.n):
             header += f"{j:^{ancho_celda}}"
         print(header)
         
-        # Línea superior
+       
         print("   ┌" + "┬".join(["─" * ancho_celda for _ in range(self.n)]) + "┐")
         
         for i, fila in enumerate(matriz):
-            # Preparar contenido de cada celda
+         
             celdas_texto = []
             for celda in fila:
                 if len(celda) == 0:
@@ -97,13 +97,13 @@ class Simulacion:
                     right_pad = espacios - left_pad
                     celdas_texto.append(" " * left_pad + texto + " " * right_pad)
                 elif len(celda) <= 3:
-                    # 2-3 personas: mostrar como "p1,p2"
+                 
                     ids = ",".join([id_p for id_p, _ in celda])
                     infectados = sum(1 for _, c in celda if c == rojo)
                     color = rojo if infectados > len(celda) / 2 else verde
                     texto = f"{color}{ids}{reset}"
                     
-                    # Ajustar si el texto es muy largo
+                  
                     if len(ids) > ancho_celda - 2:
                         ids_corto = ids[:ancho_celda-3] + "+"
                         texto = f"{color}{ids_corto}{reset}"
@@ -115,28 +115,28 @@ class Simulacion:
                     right_pad = espacios - left_pad
                     celdas_texto.append(" " * left_pad + texto + " " * right_pad)
                 else:
-                    # Más de 3 personas: mostrar como "2I/3S"
+                   
                     infectados = sum(1 for _, c in celda if c == rojo)
                     sanas = len(celda) - infectados
                     texto = f"{rojo}{infectados}I{reset}/{verde}{sanas}S{reset}"
-                    # Contar caracteres sin códigos ANSI
+                    
                     texto_limpio = f"{infectados}I/{sanas}S"
                     espacios = ancho_celda - len(texto_limpio)
                     left_pad = espacios // 2
                     right_pad = espacios - left_pad
                     celdas_texto.append(" " * left_pad + texto + " " * right_pad)
             
-            # Imprimir fila
+            
             print(f"{i:>2} │" + "│".join(celdas_texto) + "│")
             
-            # Línea separadora (excepto última fila)
+           
             if i < len(matriz) - 1:
                 print("   ├" + "┼".join(["─" * ancho_celda for _ in range(self.n)]) + "┤")
         
-        # Línea inferior
+       
         print("   └" + "┴".join(["─" * ancho_celda for _ in range(self.n)]) + "┘")
         
-        # Leyenda
+      
         print(f"\n  {verde}🟩 Sanas{reset} | {rojo}🟥 Infectadas{reset}")
 
     def _mostrar_estado(self) -> None:
@@ -150,10 +150,8 @@ class Simulacion:
         if sanas:
             print(f"\n{verde}🟩 SANAS ({len(sanas)}):{reset}")
             for p in sorted(sanas, key=lambda x: x.defensa, reverse=True):
-                # Cada █ = 1 punto de defensa
                 num_barras = p.defensa
-                barra_defensa = "█" * min(num_barras, 30)  # Máximo 30 barras visibles
-                # Mostrar número grande y visible
+                barra_defensa = "█" * min(num_barras, 30)  
                 print(f"  {p.id}: {verde}DEF {p.defensa:>3}{reset} │{verde}{barra_defensa}{reset}")
         
         if infectadas:
@@ -183,7 +181,7 @@ class Simulacion:
         
         nuevas_infecciones = []
        
-        # CONTACTO: Misma posición - daño por número de infectados en la misma casilla
+
         for pos, grupo in posiciones.items():
             if len(grupo) > 1:
                 infectadas = [p for p in grupo if p.infectada]
@@ -196,14 +194,13 @@ class Simulacion:
                         se_infecto = sana.recibir_impacto(daño)
                         
                         if se_infecto:
-                            # Tomar el primer infectado como origen (simplificación razonable)
+                        
                             infectada_origen = infectadas[0]
                             nuevas_infecciones.append((sana.id, infectada_origen.id, daño))
-                            # Registrar en árbol
+                            
                             if self.arbol:
                                 self.arbol.agregar_infeccion(infectada_origen.id, sana.id)
         
-        # Mostrar infecciones
         if nuevas_infecciones:
             print(f"\n{rojo}🦠 NUEVAS INFECCIONES:{reset}")
             for infectado, infectador, impacto in nuevas_infecciones:
@@ -224,7 +221,6 @@ class Simulacion:
             if sanas:
                 print(f"\n{cyan}💪 ¡Ronda {self.ronda}! Las personas sanas mejoran su defensa (+1){reset}")
                 
-    # ===================== ACCIONES DEL USUARIO =====================
 
     def agregar_persona(self, fila: int, columna: int) -> None:
         """Agrega una nueva persona sana."""
@@ -255,24 +251,19 @@ class Simulacion:
             self.arbol.curar_persona(nombre)
         print(f"💊 {nombre} ha sido curado correctamente.")
 
-    # ===================== SIMULACIÓN =====================
 
     def ejecutar_ronda(self) -> None:
         """Una ronda completa."""
         self.ronda += 1
         
-        # 1. Mover todas las personas
         for persona in self.personas:
             if persona.activa:
                 persona.mover(self.n, self.n)
         
-        # 2. Verificar colisiones y contagios 
         self._verificar_colisiones()
         
-        # 3. Mejorar defensas cada 3 rondas
         self._mejorar_defensas()
-
-        # 4. Mostrar estado actual
+        
         self._dibujar_matriz()
         self._mostrar_estado()
         if self.arbol:

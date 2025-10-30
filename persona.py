@@ -24,7 +24,7 @@ class Persona:
     defensa: int = 3
     activa: bool = True
 
-    # ====== Métodos requeridos por simulacion.py ======
+  
 
     def posicion(self) -> Position:
         """Devuelve la posición actual (fila, columna)."""
@@ -39,7 +39,7 @@ class Persona:
             return
 
         import random
-        # 8 direcciones + quedarse
+        
         opciones = [(-1, -1), (-1, 0), (-1, 1),
                     (0, -1), (0, 0), (0, 1),
                     (1, -1), (1, 0), (1, 1)]
@@ -85,7 +85,7 @@ class Persona:
         self.activa = False
         self.infectada = False
 
-    # ====== Representaciones útiles ======
+   
     def estado_str(self) -> str:
         if self.infectada:
             return f"{self.id} (INF)"
